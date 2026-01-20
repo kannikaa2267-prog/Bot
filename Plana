@@ -1,0 +1,43 @@
+import os
+import discord
+from discord import app_commands
+from discord.ext import commands
+
+TOKEN = os.getenv("MTQzMDAzOTcyMzI3MDg2NDg5OA.GEI0EE.hLRDsE6KnXCumbe6a7HXnXC1MrH8N9LJdIUoTc")
+GUILD_ID =  1430038504301264980 # ไอดีเซิร์ฟเวอร์
+
+intents = discord.Intents.default()
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+admin_channels = {}
+
+@bot.event
+async def on_ready():
+    await bot.tree.sync(guild=discord.Object(id=GUILD_ID))
+    print("Bot online + slash synced")
+
+@bot.tree.command(
+    name="set_admin_channel",
+    description="ตั้งห้องแอดมิน",
+    guild=discord.Object(id=GUILD_ID)
+)
+@app_commands.checks.has_permissions(manage_guild=True)
+async def set_admin_channel(
+    interaction: discord.Interaction,
+    channel: discord.TextChannel
+):
+    admin_channels[interaction.guild.id] = channel.id
+    await interaction.response.send_message(
+        f"ตั้งห้องแอดมินเป็น {channel.mention} แล้ว",
+        ephemeral=True
+    )
+
+@set_admin_channel.error
+async def set_admin_channel_error(interaction, error):
+    if isinstance(error, app_commands.errors.MissingPermissions):
+        await interaction.response.send_message(
+            "คำสั่งนี้ใช้ได้เฉพาะแอดมินเท่านั้น",
+            ephemeral=True
+        )
+
+bot.run(TOKEN)
